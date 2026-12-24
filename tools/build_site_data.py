@@ -141,6 +141,28 @@ weights = sorted(zip(FEATS, coef), key=lambda t: -abs(t[1]))[:8]
 wmax = abs(weights[0][1])
 cal = rep['calibration']
 
+# ---------------- public scorecard: log each live call once, grade it at week 12
+SCF = os.path.join(SITE, 'data', 'scorecard.json')
+scorecard = json.load(open(SCF)) if os.path.exists(SCF) else {'graded': 0, 'right': 0, 'calls': []}
+logged = {(c['slug'], c['raised']) for c in scorecard['calls']}
+for c in calls:
+    if c.get('status') == 'live' and (c['slug'], c['raised']) not in logged:
+        scorecard['calls'].append({k: c.get(k) for k in ('slug', 'name', 'call', 'score', 'raised', 'call_date', 'verdict')} | {'result': None})
+tvd = tv.set_index('date')
+def tvl_near(slug, day, w=3):
+    s = tvd[tvd.slug == slug].tvl
+    s = s[(s.index >= day - pd.Timedelta(days=w)) & (s.index <= day + pd.Timedelta(days=w))]
+    return float(s.median()) if len(s) else None
+for c in scorecard['calls']:
+    if c['result'] is None and pd.Timestamp(c['verdict']) <= TODAY - pd.Timedelta(days=3):
+        a, b2 = tvl_near(c['slug'], pd.Timestamp(c['call_date'])), tvl_near(c['slug'], pd.Timestamp(c['verdict']))
+        if a and b2:
+            doubled = b2 >= 2 * a
+            c['growth'] = round(b2 / a, 2); c['doubled'] = bool(doubled)
+            c['result'] = 'right' if (doubled == (c['call'] == 'HIGH')) else 'wrong'
+done = [c for c in scorecard['calls'] if c['result']]
+scorecard['graded'], scorecard['right'] = len(done), sum(c['result'] == 'right' for c in done)
+
 site = {
     'generated': TODAY.strftime('%Y-%m-%d'), 'week_of': (TODAY - pd.Timedelta(days=TODAY.weekday())).strftime('%Y-%m-%d'),
     'bands': {'HIGH': f'{HIGH:.0%} or more', 'MEDIUM': f'{MED:.0%} to {HIGH:.0%}', 'LOW': f'under {MED:.0%}'},
@@ -153,7 +175,7 @@ site = {
     'leaders': {'top': [{'name': r['name'], 'sector': str(r.category).upper(), 'growth': round(float(r.g), 2)} for _, r in top.iterrows()],
                 'sectors': [{'name': k, 'n': int(v.n), 'growth': round(float(v.med), 2), 'doubled': round(float(v.dbl), 2)} for k, v in sec.iterrows()],
                 'investors': [{'name': k, 'n': int(v.n), 'growth': round(float(v.med), 2), 'doubled': round(float(v.dbl), 2)} for k, v in ivt.iterrows()]},
-    'scorecard': json.load(open('scorecard.json')) if os.path.exists('scorecard.json') else {'graded': 0, 'right': 0, 'calls': []},
+    'scorecard': scorecard,
     'calls': calls, 'projects': projects,
 }
 os.makedirs(os.path.join(SITE, 'data'), exist_ok=True)
@@ -161,4 +183,5 @@ out = os.path.join(SITE, 'data', 'site.json')
 json.dump(site, open(out, 'w'), separators=(',', ':'))
 # also as a script, so the pages work when opened straight from a folder (no server)
 open(os.path.join(SITE, 'data', 'site.js'), 'w').write('window.SITE=' + json.dumps(site, separators=(',', ':')) + ';')
+os.makedirs(os.path.dirname(SCF), exist_ok=True); json.dump(scorecard, open(SCF, 'w'), indent=1)
 print('wrote', out, '| calls', len(calls), '| projects', len(projects), '|', {k: sum(c['call'] == k for c in calls) for k in order})
