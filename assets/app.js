@@ -20,7 +20,7 @@
 
   /* ---------- shell */
   const links = [['index.html', 'CALLS', 'home'], ['lab.html', 'LAB', 'lab'], ['leaders.html', 'LEADERBOARDS', 'leaders'], ['check.html', 'CHECK A PROJECT', 'check'], ['report.html', 'SAMPLE REPORT', 'report']];
-  const header = `<header class="top"><a class="brand" href="index.html">crema_signal<i>_</i></a><nav class="menu" aria-label="Main">${links.map(([h, t, k]) => `<a href="${h}" class="${k === page ? 'here' : ''}">${t}</a>`).join('')}<a class="btn" href="${TG}">WORK WITH ONYX</a></nav></header>`;
+  const header = `<header class="top"><a class="brand" href="index.html"><img class="pfp" src="assets/onyx.jpg" alt="Onyx" width="34" height="34">crema_signal<i>_</i></a><nav class="menu" aria-label="Main">${links.map(([h, t, k]) => `<a href="${h}" class="${k === page ? 'here' : ''}">${t}</a>`).join('')}<a class="btn" href="${TG}">WORK WITH ONYX</a></nav></header>`;
   const footer = `<footer class="foot"><span>BUILT BY <a href="${TG}" style="color:inherit">ONYX</a> · POWERED BY CREMA · DATA: DEFILLAMA · UPDATED ${day(S.generated)}</span><span>NOT FINANCIAL ADVICE</span></footer>`;
   const onyxBox = (title, text) => `<section class="rv card panel" style="margin-top:96px;padding:40px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
     <div style="max-width:660px"><div class="tag rv-t">BUILT BY ONYX · ON-CHAIN ANALYST</div><h2 class="sec rv-h" style="margin:10px 0 0;font-size:28px">${title}</h2><p class="note rv-i" style="--i:1;font-size:16px;color:var(--soft);margin:10px 0 0">${text}</p></div>
@@ -120,7 +120,7 @@
     const c = S.calls.find((x) => x.slug === slug); const p = proj(slug);
     if (!p && !c) return `<main class="wrap" style="padding-top:64px"><h1 class="big">Project not found</h1><p class="lede">It may not have a recorded funding round yet. <a href="check.html">Search the funded list →</a></p></main>`;
     const x = Object.assign({}, p || {}, c || {});
-    document.title = x.name + ' · Crema Signal';
+    document.title = 'Crema Signal';
     const call = c ? c.call : (p.call || null);
     const kpis = [['DEPOSITS NOW', x.deposits || 'n/a', 'var(--ink)'], ['LAST 7 DAYS', pct(x.chg7), pctC(x.chg7)], ['WEEK-2 BASELINE', c && c.week2 ? c.week2 : (c ? 'Due ' + dayShort(c.call_date) : 'n/a'), 'var(--ink)'], ['TOKEN', x.token ? 'YES' : 'NO', 'var(--ink)']];
     const marks = [{ date: x.raised, label: 'RAISE · ' + dayShort(x.raised), c: '#5BE38A' }];
