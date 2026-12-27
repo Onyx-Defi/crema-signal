@@ -120,7 +120,7 @@
     const c = S.calls.find((x) => x.slug === slug); const p = proj(slug);
     if (!p && !c) return `<main class="wrap" style="padding-top:64px"><h1 class="big">Project not found</h1><p class="lede">It may not have a recorded funding round yet. <a href="check.html">Search the funded list →</a></p></main>`;
     const x = Object.assign({}, p || {}, c || {});
-    document.title = x.name + ' · Crema Signal';
+    document.title = 'Crema Signal';
     const call = c ? c.call : (p.call || null);
     const kpis = [['DEPOSITS NOW', x.deposits || 'n/a', 'var(--ink)'], ['LAST 7 DAYS', pct(x.chg7), pctC(x.chg7)], ['WEEK-2 BASELINE', c && c.week2 ? c.week2 : (c ? 'Due ' + dayShort(c.call_date) : 'n/a'), 'var(--ink)'], ['TOKEN', x.token ? 'YES' : 'NO', 'var(--ink)']];
     const marks = [{ date: x.raised, label: 'RAISE · ' + dayShort(x.raised), c: '#5BE38A' }];
