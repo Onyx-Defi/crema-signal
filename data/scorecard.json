@@ -1,5 +1,16 @@
 {
  "graded": 0,
  "right": 0,
- "calls": []
+ "calls": [
+  {
+   "slug": "townsquare-lending",
+   "name": "TownSquare Lending",
+   "call": "LOW",
+   "score": 0.053,
+   "raised": "2026-12-11",
+   "call_date": "2026-12-25",
+   "verdict": "2027-03-05",
+   "result": null
+  }
+ ]
 }
